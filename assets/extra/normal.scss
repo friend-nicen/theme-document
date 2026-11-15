@@ -1244,6 +1244,16 @@ html {
           }
 
           .main-article {
+            /*
+              正文里的行内标签统一继承父级颜色
+              编辑器给文字设置颜色时，颜色通常加在外层 span 上，
+              内层 strong / span 若被其它样式写死了文字色，就会把颜色"截断"，
+              表现为编辑器里设了颜色、前台却不显示
+            */
+            strong, b, em, i, span {
+              color: inherit;
+            }
+
             h2 {
               display: flex;
               justify-content: flex-start;

@@ -8,48 +8,12 @@
         init: function (ed, url) {
 
             /*
-             * 页签区域的换行与 <br /> 互转
-             * 原因：TinyMCE 在可视化模式下会把纯文本换行折叠成空格，
-             * 所以编辑时用 <br /> 显示换行，取内容（保存）时再还原成真实换行，
-             * 这样数据库里存的是多行文本，源码模式看到的是规范换行结构
+             * 说明：TinyMCE 在可视化模式下会把纯文本换行折叠成空格，
+             * 所以插入时统一用 <br /> 表示换行，保证可视化里能看到分行。
+             * 不要再做「换行 ↔ <br />」的双向转换：
+             * TinyMCE 序列化时会插入占位 <br>，来回转换会导致每切换一次
+             * 可视化/代码模式就多出换行。
              * */
-
-            /*
-             * 换行 → <br />（内容载入编辑器时）
-             * @param {String} content
-             * @return {String}
-             * */
-            function nlToBr(content) {
-                return content.replace(/\[tabs\]([\s\S]*?)\[\/tabs\]/gi, function (all, inner) {
-                    return '[tabs]' + inner.replace(/\r?\n/g, '<br />') + '[/tabs]';
-                });
-            }
-
-            /*
-             * <br /> → 换行（从编辑器取内容时）
-             * 顺带剥掉 TinyMCE 自动包在短代码外面的 <p>，让源码更干净
-             * @param {String} content
-             * @return {String}
-             * */
-            function brToNl(content) {
-                return content.replace(/\[tabs\]([\s\S]*?)\[\/tabs\]/gi, function (all, inner) {
-                    return '[tabs]' + inner.replace(/<br\s*\/?>/gi, '\n') + '[/tabs]';
-                }).replace(/<p>\s*(\[tabs\][\s\S]*?\[\/tabs\])\s*<\/p>/gi, '$1');
-            }
-
-            /* 载入内容前：把页签区域的换行换成 <br />，让可视化编辑时能看到分行 */
-            ed.on('BeforeSetContent', function (e) {
-                if (e.content && e.content.indexOf('[tabs') !== -1) {
-                    e.content = nlToBr(e.content);
-                }
-            });
-
-            /* 取内容时：把 <br /> 还原为换行，保存到数据库的是多行文本 */
-            ed.on('PostProcess', function (e) {
-                if (e.content && e.content.indexOf('[tabs') !== -1) {
-                    e.content = brToNl(e.content);
-                }
-            });
 
             /*
              * 生成弹窗里的表单结构
