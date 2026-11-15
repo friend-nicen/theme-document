@@ -1253,6 +1253,8 @@ html {
             */
             strong, b, em, i {
               color: inherit;
+              /* 让编辑器设置的字号能穿过加粗标签，否则 strong 内的文字不跟随外层 span 的 font-size */
+              font-size: inherit;
             }
 
             h2 {
@@ -1421,6 +1423,8 @@ html {
                 font-family: inherit;
                 font-size: inherit;
                 line-height: inherit;
+                /* 页签标题统一加粗，选中与否保持一致 */
+                font-weight: bold;
                 color: var(--theme-text-secondary);
                 /* 超长英文标题自动折行 */
                 word-break: break-word;
@@ -1447,7 +1451,7 @@ html {
                 /* 当前选中的页签：主题色 + 2px 指示条 */
                 &.is-active {
                   color: var(--theme-color);
-                  font-weight: 500;
+                  font-weight: bold;
 
                   &::after {
                     content: "";
