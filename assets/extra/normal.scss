@@ -1247,10 +1247,11 @@ html {
             /*
               正文里的行内标签统一继承父级颜色
               编辑器给文字设置颜色时，颜色通常加在外层 span 上，
-              内层 strong / span 若被其它样式写死了文字色，就会把颜色"截断"，
+              内层 strong 若被其它样式写死了文字色，就会把颜色"截断"，
               表现为编辑器里设了颜色、前台却不显示
+              注意：不要加 span，否则会覆盖代码高亮（Prism 的 token 都是 span）
             */
-            strong, b, em, i, span {
+            strong, b, em, i {
               color: inherit;
             }
 

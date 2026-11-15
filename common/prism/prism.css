@@ -235,7 +235,8 @@ span.inline-color {
 }
 
 .copy-to-clipboard-button span {
-    color: #690 !important;
+    /* 继承按钮颜色，避免固定成深绿色（暗黑模式下几乎看不见） */
+    color: inherit !important;
     font-size: 0.6rem;
 }
 
@@ -378,9 +379,10 @@ div.code-toolbar > .toolbar > .toolbar-item > a:focus, div.code-toolbar > .toolb
 }
 
 .prism-code-toolbar-btn {
-    min-width: 1.65rem !important;
-    width: 1.35rem;
-    height: 1.35rem;
+    /* 统一成正方向的图标按钮，保证复制 / 全屏两个按钮上下对齐 */
+    min-width: 0 !important;
+    width: 1.6rem;
+    height: 1.6rem;
     padding: 0 !important;
     border: 1px solid #dfe2e5 !important;
     border-radius: .45rem !important;
@@ -389,6 +391,7 @@ div.code-toolbar > .toolbar > .toolbar-item > a:focus, div.code-toolbar > .toolb
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    line-height: 1;
     cursor: pointer;
     transition: color .2s ease, border-color .2s ease, background-color .2s ease
 }
@@ -397,7 +400,20 @@ div.code-toolbar > .toolbar > .toolbar-item > a:focus, div.code-toolbar > .toolb
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: .76rem
+    /* TinyMCE / 插件给图标写了内联字号（1rem、0.8rem），这里统一覆盖 */
+    font-size: .76rem !important;
+    line-height: 1;
+}
+
+/*
+  复制按钮的图标多包了一层 span，span 的行盒会把图标往下推，
+  这里去掉行盒影响，让它和全屏按钮的图标在同一水平线
+*/
+.prism-code-toolbar-btn.copy-to-clipboard-button > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
 }
 
 .prism-code-toolbar-btn:hover,
@@ -565,4 +581,164 @@ body.prism-code-viewer-open {
     .prism-code-viewer__body {
         padding: 1rem
     }
+}
+
+/* ============================================================
+   暗黑模式配色
+   浅色主题的 token 颜色在深色背景上对比度太低，这里整体替换成
+   VS Code Dark 风格的配色，并同步工具栏、折叠、全屏预览的样式
+   ============================================================ */
+
+.dark code[class*=language-],
+.dark pre[class*=language-] {
+    color: #d4d4d4;
+    text-shadow: none
+}
+
+.dark code[class*=language-] ::selection,
+.dark code[class*=language-]::selection,
+.dark pre[class*=language-] ::selection,
+.dark pre[class*=language-]::selection {
+    background: #264f78
+}
+
+/* 注释、文档标记 */
+.dark .token.cdata,
+.dark .token.comment,
+.dark .token.doctype,
+.dark .token.prolog {
+    color: #6a9955
+}
+
+.dark .token.punctuation {
+    color: #9e9e9e
+}
+
+/* 数字、布尔、常量、标签 */
+.dark .token.boolean,
+.dark .token.constant,
+.dark .token.deleted,
+.dark .token.number,
+.dark .token.property,
+.dark .token.symbol,
+.dark .token.tag {
+    color: #b5cea8
+}
+
+/* 字符串、属性名、选择器 */
+.dark .token.attr-name,
+.dark .token.builtin,
+.dark .token.char,
+.dark .token.inserted,
+.dark .token.selector,
+.dark .token.string {
+    color: #ce9178
+}
+
+/* 关键字 */
+.dark .token.atrule,
+.dark .token.attr-value,
+.dark .token.keyword {
+    color: #569cd6
+}
+
+/* 函数、类名 */
+.dark .token.class-name,
+.dark .token.function {
+    color: #dcdcaa
+}
+
+/* 变量、正则、重要标记 */
+.dark .token.important,
+.dark .token.regex,
+.dark .token.variable {
+    color: #d7ba7d
+}
+
+/* 操作符、实体、URL */
+.dark .token.entity,
+.dark .token.operator,
+.dark .token.url {
+    color: #d4d4d4;
+    background: transparent
+}
+
+/* CSS 里的字符串保留底色区分 */
+.dark .language-css .token.string,
+.dark .style .token.string {
+    color: #ce9178;
+    background: hsla(0, 0%, 100%, .06)
+}
+
+/* 行号 */
+.dark .line-numbers .line-numbers-rows {
+    border-right-color: #3a3a3f
+}
+
+.dark .line-numbers-rows > span:before {
+    color: #858585
+}
+
+/* 行高亮 */
+.dark .line-highlight {
+    background: hsla(200, 60%, 60%, .08);
+    background: linear-gradient(to right, hsla(200, 60%, 60%, .12) 70%, hsla(200, 60%, 60%, 0))
+}
+
+/* 代码块工具栏按钮 */
+.dark .prism-code-toolbar-btn {
+    background: rgba(42, 42, 43, .92) !important;
+    border-color: #3a3a3f !important;
+    color: rgba(255, 255, 255, .66) !important
+}
+
+.dark .prism-code-toolbar-btn:hover,
+.dark .prism-code-toolbar-btn:focus-visible {
+    background: #2f2f31 !important;
+    border-color: rgba(62, 175, 124, .45) !important;
+    color: var(--theme-color) !important
+}
+
+/* 折叠按钮 */
+.dark .prism-code-collapse-toggle {
+    background: rgba(42, 42, 43, .94);
+    border-color: #3a3a3f;
+    color: rgba(255, 255, 255, .66)
+}
+
+.dark .prism-code-collapse-toggle:hover,
+.dark .prism-code-collapse-toggle:focus-visible {
+    background: #2f2f31;
+    border-color: var(--theme-color);
+    color: var(--theme-color)
+}
+
+/* 折叠时的渐隐遮罩 */
+.dark .prism-code-collapsible.is-collapsed:after {
+    background: linear-gradient(180deg, rgba(20, 20, 20, 0) 0, rgba(20, 20, 20, .88) 58%, rgba(20, 20, 20, .98) 100%)
+}
+
+/* 全屏预览面板 */
+.dark .prism-code-viewer__panel {
+    border-left-color: #333
+}
+
+.dark .prism-code-viewer__header {
+    border-bottom-color: #333
+}
+
+.dark .prism-code-viewer__close {
+    border-color: #3a3a3f;
+    color: rgba(255, 255, 255, .66)
+}
+
+.dark .prism-code-viewer__close:hover,
+.dark .prism-code-viewer__close:focus-visible {
+    color: var(--theme-color);
+    border-color: rgba(62, 175, 124, .45);
+    background: rgba(62, 175, 124, .1)
+}
+
+.dark .prism-code-viewer__body pre[class*=language-] {
+    border-color: #333
 }
