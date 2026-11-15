@@ -544,33 +544,56 @@ function nicen_theme_create_array( $value, $number ) {
 /*
  * nicen_theme_timeToString
  * 按照分、时、天输出发布时间
+ *
+ * @param int|string|null $time GMT 时间戳；也可传入 "Y-m-d H:i:s" 格式的站点本地时间（兼容旧调用）
+ * @return string
  * */
-function nicen_theme_timeToString( $time ) {
+function nicen_theme_timeToString( $time = null ) {
 
+	/*
+	 * 统一换算为 GMT 时间戳
+	 * 1、数字：直接当作 GMT 时间戳使用
+	 * 2、字符串：get_the_time() 返回的是站点本地时间，必须按站点时区解析。
+	 *    WordPress 会把 PHP 默认时区设为 UTC，若直接 strtotime()，
+	 *    本地时间会被当成 UTC，东八区下时间戳比真实值大 8 小时，
+	 *    再与 time() 相减就会得到 -480 分钟（-8 小时）这类负数。
+	 * */
+	if ( is_numeric( $time ) ) {
+		$timestamp = (int) $time;
+	} elseif ( ! empty( $time ) ) {
+		$datetime  = date_create( $time, wp_timezone() );
+		$timestamp = $datetime ? $datetime->getTimestamp() : (int) strtotime( $time );
+	} else {
+		$timestamp = time();
+	}
 
-	$timestamp = strtotime( $time );
-	$day       = floor( ( time() - $timestamp ) / 3600 / 24 );
+	/* 当前时间统一取 GMT 时间戳，保证与 $timestamp 同一基准 */
+	$diff = time() - $timestamp;
+
+	/* 未来时间或不足一分钟，统一显示“刚刚”，避免出现负数或 0 分钟前 */
+	if ( $diff < 60 ) {
+		return '刚刚';
+	}
+
+	$day = floor( $diff / 86400 );
 
 	if ( $day < 1 ) {
 
-		$hour = floor( ( time() - $timestamp ) / 3600 );
+		$hour = floor( $diff / 3600 );
 
 		if ( $hour < 1 ) {
-
-			$minute = floor( ( time() - $timestamp ) / 60 );
-
-			return $minute . '分钟前';
-		} else {
-			return $hour . '小时前';
+			return floor( $diff / 60 ) . '分钟前';
 		}
+
+		return $hour . '小时前';
 	}
 
 	if ( $day > nicen_theme_config( 'document_publish_show', false ) ) {
-		return date( "Y-m-d", $timestamp );
-	} else {
-		return $day . '天前';
+		/* $timestamp 是 GMT 时间戳，用 wp_date() 按站点时区输出日期，不能直接用 date() */
+		return wp_date( "Y-m-d", $timestamp );
 	}
 
+	return $day . '天前';
 }
 
 
@@ -1053,16 +1076,21 @@ function get_copyright() {
 
 /**
  * 获取修改时间
+ *
+ * @param string $format 时间格式
+ * @param bool   $gmt    是否按 GMT（UTC）输出，默认输出站点本地时间
+ *
+ * @return string
  */
-function get_new_post_modified_time( $format ) {
+function get_new_post_modified_time( $format, $gmt = false ) {
 
 	/**
 	 * 判断修改时间是否在发布时间之后
+	 * 统一用 GMT 时间戳（'U', true）比较，避免把站点本地时间当作 UTC 解析
 	 */
-	if ( strtotime( get_post_modified_time( "Y-m-d H:i:s" ) ) < strtotime( get_post_time( "Y-m-d H:i:s" ) ) ) {
-		return get_post_time( $format );
-	} else {
-		return get_post_modified_time( $format );
+	if ( get_post_modified_time( 'U', true ) < get_post_time( 'U', true ) ) {
+		return get_post_time( $format, $gmt );
 	}
 
+	return get_post_modified_time( $format, $gmt );
 }

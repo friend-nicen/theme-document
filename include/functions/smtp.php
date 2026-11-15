@@ -35,7 +35,7 @@ function nicen_theme_wp_mail_error( $wp_error ) {
 	$file = get_template_directory() . '/common/log/smtp_fail.txt';//记录发送失败的信息
 	if ( is_writable( $file ) ) {
 
-		$text = date( "Y-m-d H:i:s", time() ) . '，' . implode( ",", $wp_error->get_error_messages() ) . "\n";
+		$text = wp_date( "Y-m-d H:i:s" ) . '，' . implode( ",", $wp_error->get_error_messages() ) . "\n";
 
 		return file_put_contents( $file, $text, FILE_APPEND );
 	}
@@ -50,7 +50,7 @@ function nicen_theme_wp_mail_error( $wp_error ) {
 function nicen_theme_wp_mail_successed( $mail_data ) {
 	$file = get_template_directory() . '/common/log/smtp_success.txt';//记录发送失败的信息
 	if ( is_writable( $file ) ) {
-		$text = date( "Y-m-d H:i:s", time() ) . '，给' . implode( ',', $mail_data['to'] ) . "发送成功！\n";
+		$text = wp_date( "Y-m-d H:i:s" ) . '，给' . implode( ',', $mail_data['to'] ) . "发送成功！\n";
 
 		return file_put_contents( $file, $text, FILE_APPEND );
 	}

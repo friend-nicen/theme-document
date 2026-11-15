@@ -4,3 +4,4 @@ package.json
 package-lock.json
 /assets/extra/*.css
 *.css.map
+docs

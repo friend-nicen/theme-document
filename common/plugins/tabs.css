@@ -1,0 +1,97 @@
+/*
+  编辑器插件：插入页签弹窗样式
+  只在文章 / 页面编辑页加载（见 include/admin/editor_plugin.php）
+
+  弹窗内表单是自定义 HTML（container）。TinyMCE 不会修改这里的 class，
+  但仍然统一限定在 .mce-window 下，避免影响媒体、链接等其它弹窗。
+*/
+
+/*
+  工具栏：表格按钮图标对齐
+  表格按钮用的是 TinyMCE 自带的字体图标（.mce-i-table），
+  它的行高是 16px，而图标容器是 20px，字形贴顶显示，看起来比其它图片图标高出一截。
+  这里把行高改成与容器同高，让字形垂直居中
+*/
+.mce-toolbar .mce-ico.mce-i-table {
+    line-height: 20px;
+}
+
+/* 顶部说明文字 */
+.mce-window .theme-tabs-tip {
+    margin: 0 0 12px 0;
+    padding: 9px 12px;
+    border-radius: 4px;
+    border-left: 3px solid #72aee6;
+    background-color: #f0f6fc;
+    color: #50575e;
+    font-size: 12px;
+    line-height: 1.7;
+    /* TinyMCE 默认给弹窗内容加了 nowrap，这里恢复自动换行 */
+    white-space: normal;
+}
+
+/* 表单容器 */
+.mce-window .theme-tabs-dialog {
+    width: 100%;
+    height: auto !important;
+    font-size: 13px;
+}
+
+/*
+  TinyMCE 会按内容宽度给表单容器写死 px 宽度，窗口设窄后内容会溢出到窗口外。
+  这里用 left/right 双向定位让容器跟随窗口宽度（:has 限定只作用于本插件的弹窗）
+*/
+.mce-window .mce-form:has(.theme-tabs-dialog) {
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+}
+
+.mce-window .mce-form:has(.theme-tabs-dialog) .mce-abs-layout-item {
+    left: 0 !important;
+    right: 0 !important;
+    width: auto !important;
+}
+
+/* 一行一个页签：左侧标签 + 右侧输入框 */
+.mce-window .theme-tabs-field {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.mce-window .theme-tabs-field > span {
+    flex: 0 0 50px;
+    color: #1d2327;
+    font-size: 13px;
+    line-height: 30px;
+}
+
+.mce-window .theme-tabs-field > input {
+    flex: 1 1 auto;
+    min-width: 0;
+    box-sizing: border-box;
+    height: 32px !important;
+    line-height: 30px;
+    padding: 0 10px;
+    border: 1px solid #dcdcde;
+    border-radius: 4px;
+    background-color: #fff;
+    color: #2c3338;
+    font-size: 13px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mce-window .theme-tabs-field > input::placeholder {
+    color: #a7aaad;
+}
+
+.mce-window .theme-tabs-field > input:focus {
+    border-color: #2271b1;
+    box-shadow: 0 0 0 1px #2271b1;
+    outline: none;
+}
+
+.mce-window .theme-tabs-field:last-child {
+    margin-bottom: 0;
+}

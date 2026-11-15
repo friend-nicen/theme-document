@@ -42,6 +42,7 @@ function nicen_theme_admin_init() {
             $plugin_array['lightbox'] = get_template_directory_uri() . '/common/plugins/lightbox.js';/*指定要加载的插件*/
             $plugin_array['mark']     = get_template_directory_uri() . '/common/plugins/mark.js';/*指定要加载的插件*/
             $plugin_array['table']    = get_template_directory_uri() . '/common/plugins/table.js';/*指定要加载的插件*/
+            $plugin_array['tabs']     = get_template_directory_uri() . '/common/plugins/tabs.js?ver=' . filemtime( get_template_directory() . '/common/plugins/tabs.js' );/*指定要加载的插件*/
             $plugin_array['u']        = get_template_directory_uri() . '/common/plugins/u.js';/*指定要加载的插件*/
 
 
@@ -61,6 +62,7 @@ function nicen_theme_admin_init() {
             $buttons[] = 'code';
             $buttons[] = 'lightbox';
             $buttons[] = 'mark';
+            $buttons[] = 'tabs';
             $buttons[] = 'table';
 
             return $buttons;
@@ -82,4 +84,23 @@ function nicen_theme_admin_init() {
  * 引入插件->wp注册插件->js加载插件
  * */
 add_action( 'admin_init', 'nicen_theme_admin_init' );//启用经典编辑器，加载编辑器插件
+
+
+/*
+ * 编辑器插件的样式（插入页签弹窗）
+ * 只在文章 / 页面编辑页加载，避免影响其它后台页面
+ * */
+function nicen_theme_editor_plugin_style( $hook ) {
+
+	if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
+		return;
+	}
+
+	$root = get_template_directory();
+	$url  = get_template_directory_uri();
+
+	wp_enqueue_style( 'theme-editor-plugins', $url . '/common/plugins/tabs.css', array(), filemtime( $root . '/common/plugins/tabs.css' ) );
+}
+
+add_action( 'admin_enqueue_scripts', 'nicen_theme_editor_plugin_style' );
 

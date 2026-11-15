@@ -73,6 +73,9 @@ function nicen_theme_load_source() {
 		wp_enqueue_style( 'prism', $url . '/common/prism/prism.css', array(), filemtime( $root . '/common/prism/prism.css' ) );
 		wp_enqueue_style( 'viewercss', $url . '/common/viewer/viewer.min.css', array(), filemtime( $root . '/common/viewer/viewer.min.css' ) );
 
+		/* 文章页签短代码（[tabs]）的切换逻辑 */
+		wp_enqueue_script( 'theme-tabs', $url . '/common/inline/tabs.js', array(), filemtime( $root . '/common/inline/tabs.js' ), false );
+
 	}
 
 

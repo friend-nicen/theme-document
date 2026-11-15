@@ -54,6 +54,7 @@ Tags: 文档,自适应,主题切换,阅读进度跟随
   --theme-front-color: #fafbfc;
   --theme-header-color: var(--theme-color);
   --theme-header-border: #e1e1e1;
+  --theme-tabs-border: #e1e1e1;
   --theme-hover-bg: #444;
   --theme-hover-color: white;
   --theme-hover-shadow: rgba(0, 0, 0, 0.1);
@@ -151,6 +152,7 @@ Tags: 文档,自适应,主题切换,阅读进度跟随
   --theme-hover-shadow: rgba(223, 223, 223, 0.5);
   --theme-header-color: #141414;
   --theme-header-border: #141414;
+  --theme-tabs-border: rgba(255, 255, 255, 0.14);
   --theme-front-main-color: #2a2a2b;
   --theme-pre: rgba(255, 255, 255, 0.87);
   --theme-pre-code-bg: #141414;
@@ -1537,6 +1539,135 @@ html body .main-container .main-main .main-content .main-article .error .content
 }
 html body .main-container .main-main .main-content .main-article .error .title {
   color: var(--theme-error-title-color);
+}
+html body .main-container .main-main .main-content .main-article {
+  /*
+    页签区块（[tabs] 短代码）
+    不额外包裹卡片外框，只保留页签栏的分隔线，让切换的内容与正文连成一体
+  */
+}
+html body .main-container .main-main .main-content .main-article .theme-tabs {
+  margin: 0 0 var(--theme-margin-bottom) 0;
+  /* 页签栏：一条细底边代替卡片边框 */
+}
+html body .main-container .main-main .main-content .main-article .theme-tabs .theme-tabs-nav {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--theme-tabs-border);
+}
+html body .main-container .main-main .main-content .main-article .theme-tabs {
+  /* 单个页签 */
+}
+html body .main-container .main-main .main-content .main-article .theme-tabs .theme-tabs-tab {
+  position: relative;
+  max-width: 100%;
+  /* 负外边距让选中指示条正好压住分隔线 */
+  margin-bottom: -1px;
+  padding: 0.4rem 0.9rem;
+  border: none;
+  background: none;
+  /* button 不继承字体与字号，显式继承后与正文完全一致 */
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--theme-text-secondary);
+  /* 超长英文标题自动折行 */
+  word-break: break-word;
+  cursor: pointer;
+  /* 去掉 Safari / 移动端的默认按钮外观与点击高亮 */
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s ease;
+  /* 第一个页签去掉左内边距，让文字与正文左边缘对齐 */
+}
+html body .main-container .main-main .main-content .main-article .theme-tabs .theme-tabs-tab:first-child {
+  padding-left: 0;
+}
+html body .main-container .main-main .main-content .main-article .theme-tabs .theme-tabs-tab:hover {
+  color: var(--theme-color);
+}
+html body .main-container .main-main .main-content .main-article .theme-tabs .theme-tabs-tab:focus-visible {
+  outline: 1px solid var(--theme-color);
+  outline-offset: -2px;
+}
+html body .main-container .main-main .main-content .main-article .theme-tabs .theme-tabs-tab {
+  /* 当前选中的页签：主题色 + 2px 指示条 */
+}
+html body .main-container .main-main .main-content .main-article .theme-tabs .theme-tabs-tab.is-active {
+  color: var(--theme-color);
+  font-weight: 500;
+}
+html body .main-container .main-main .main-content .main-article .theme-tabs .theme-tabs-tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0.9rem;
+  right: 0.9rem;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--theme-color);
+}
+html body .main-container .main-main .main-content .main-article .theme-tabs .theme-tabs-tab {
+  /* 第一个页签的指示条同样从最左侧开始，与正文对齐 */
+}
+html body .main-container .main-main .main-content .main-article .theme-tabs .theme-tabs-tab:first-child.is-active::after {
+  left: 0;
+}
+html body .main-container .main-main .main-content .main-article .theme-tabs {
+  /* 内容区：不加背景和左右内边距，与正文保持同一版心 */
+}
+html body .main-container .main-main .main-content .main-article .theme-tabs .theme-tabs-body {
+  padding-top: 1rem;
+}
+html body .main-container .main-main .main-content .main-article .theme-tabs .theme-tabs-panel {
+  display: none;
+}
+html body .main-container .main-main .main-content .main-article .theme-tabs .theme-tabs-panel.is-active {
+  display: block;
+  /* 切换时轻微淡入，避免内容生硬跳变 */
+  animation: theme-tabs-fade 0.24s ease both;
+}
+html body .main-container .main-main .main-content .main-article .theme-tabs .theme-tabs-panel {
+  /* 内容结尾不再保留多余间距 */
+}
+html body .main-container .main-main .main-content .main-article .theme-tabs .theme-tabs-panel > :last-child {
+  margin-bottom: 0;
+}
+html body .main-container .main-main .main-content .main-article .theme-tabs {
+  /* 尊重系统的“减少动态效果”设置 */
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .main-container .main-main .main-content .main-article .theme-tabs .theme-tabs-panel.is-active {
+    animation: none;
+  }
+}
+@keyframes theme-tabs-fade {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+html body .main-container .main-main .main-content .main-article .theme-tabs {
+  /* 手机端：收紧页签内边距，避免页签栏占掉过多宽度 */
+}
+@media (max-width: 480px) {
+  html body .main-container .main-main .main-content .main-article .theme-tabs .theme-tabs-tab {
+    padding: 0.38rem 0.7rem;
+  }
+  html body .main-container .main-main .main-content .main-article .theme-tabs .theme-tabs-tab::after {
+    left: 0.7rem;
+    right: 0.7rem;
+  }
+  html body .main-container .main-main .main-content .main-article .theme-tabs .theme-tabs-tab:first-child {
+    padding-left: 0;
+  }
+  html body .main-container .main-main .main-content .main-article .theme-tabs .theme-tabs-tab:first-child.is-active::after {
+    left: 0;
+  }
 }
 html body .main-container .main-main .main-content .main-article {
   /*

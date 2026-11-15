@@ -71,7 +71,7 @@ if ( nicen_theme_config( 'document_thumbnail_position', false ) == "right" ) {
                                     title=" <?php echo $author; ?>"> <?php echo $author; ?></a></li>
 
                         <li>
-                            <i class="iconfont icon-shijian"></i><?php echo nicen_theme_timeToString( get_the_time( "Y-m-d H:i:s" ) ); ?>
+                            <i class="iconfont icon-shijian"></i><?php echo nicen_theme_timeToString( get_post_time( 'U', true ) ); ?>
                         </li>
                         <li>
                             <i class="iconfont icon-icon-test"></i><?php echo nicen_theme_getPostViews( get_the_ID() ); ?>
