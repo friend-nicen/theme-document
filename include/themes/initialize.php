@@ -51,6 +51,12 @@ function nicen_theme_initialize() {
 			return $hints;
 		}, 10, 2 ); //头部加载DNS预获取（dns-prefetch）
 
+	/*
+	 * 评论作者链接只输出纯文本昵称，避免昵称中的 HTML 被解析
+	 * */
+	add_filter( 'get_comment_author_link', function ( $link, $author, $comment_id, $comment = null ) {
+		return esc_html( $author );
+	}, 10, 4 );
 
 }
 

@@ -45,7 +45,7 @@ pre[class*=language-] {
     padding: 1em;
     margin: .5em 0;
     margin-bottom: var(--theme-margin-bottom);
-    overflow: auto
+    overflow: auto hidden;
 }
 
 :not(pre) > code[class*=language-], pre[class*=language-] {
@@ -245,10 +245,14 @@ div.code-toolbar {
 }
 
 div.code-toolbar > .toolbar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.3rem;
     position: absolute;
     z-index: 10;
-    top: .3em;
-    right: .2em;
+    top: .5em;
+    right: .7em;
     transition: opacity .3s ease-in-out;
     opacity: 1
 }
@@ -293,4 +297,272 @@ div.code-toolbar > .toolbar > .toolbar-item > a, div.code-toolbar > .toolbar > .
 div.code-toolbar > .toolbar > .toolbar-item > a:focus, div.code-toolbar > .toolbar > .toolbar-item > a:hover, div.code-toolbar > .toolbar > .toolbar-item > button:focus, div.code-toolbar > .toolbar > .toolbar-item > button:hover, div.code-toolbar > .toolbar > .toolbar-item > span:focus, div.code-toolbar > .toolbar > .toolbar-item > span:hover {
     color: inherit;
     text-decoration: none
+}
+
+/* 代码块功能增强 */
+.prism-code-collapsible {
+    position: relative
+}
+
+.prism-code-collapsible.is-collapsed > pre[class*=language-] {
+    max-height: 360px;
+    overflow: hidden !important;
+}
+
+.prism-code-collapsible.is-collapsed > .line-numbers {
+    overflow: hidden
+}
+
+.prism-code-collapse-toggle {
+    position: absolute;
+    right: .9rem;
+    bottom: .8rem;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .22rem;
+    padding: 0.21rem .38rem;
+    border: 1px solid #dfe2e5;
+    border-radius: 0.6rem;
+    background: rgba(255, 255, 255, .94);
+    color: rgba(60, 60, 67, .58);
+    line-height: 1;
+    opacity: .96;
+    cursor: pointer;
+    transition: color .2s ease, border-color .2s ease, background-color .2s ease, opacity .2s ease
+}
+
+.prism-code-collapse-toggle .iconfont {
+    font-size: .68rem;
+    line-height: normal;
+}
+
+.prism-code-collapse-toggle span {
+    display: inline-block;
+    font-size: .64rem;
+    line-height: normal;
+    white-space: nowrap
+}
+
+.prism-code-collapsible:hover .prism-code-collapse-toggle,
+.prism-code-collapsible:focus-within .prism-code-collapse-toggle,
+.prism-code-collapse-toggle:hover,
+.prism-code-collapse-toggle:focus-visible {
+    opacity: 1
+}
+
+.prism-code-collapse-toggle:hover,
+.prism-code-collapse-toggle:focus-visible {
+    color: var(--theme-color);
+    background: #fff;
+    border-color: var(--theme-color);
+}
+
+.prism-code-collapse-toggle:focus-visible {
+    outline: 0
+}
+
+.prism-code-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center
+}
+
+.prism-code-action .iconfont {
+    font-size: .76rem
+}
+
+.prism-code-action span {
+    display: none
+}
+
+.prism-code-toolbar-btn {
+    min-width: 1.65rem !important;
+    width: 1.35rem;
+    height: 1.35rem;
+    padding: 0 !important;
+    border: 1px solid #dfe2e5 !important;
+    border-radius: .45rem !important;
+    background: rgba(255, 255, 255, .94) !important;
+    color: rgba(60, 60, 67, .58) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color .2s ease, border-color .2s ease, background-color .2s ease
+}
+
+.prism-code-toolbar-btn .iconfont {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .76rem
+}
+
+.prism-code-toolbar-btn:hover,
+.prism-code-toolbar-btn:focus-visible {
+    color: var(--theme-color) !important;
+    border-color: rgba(62, 175, 124, .38) !important;
+    background: #fff !important
+}
+
+.prism-code-collapsible.is-collapsed:after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 92px;
+    background: linear-gradient(180deg, rgba(248, 248, 248, 0) 0, rgba(248, 248, 248, .88) 58%, rgba(248, 248, 248, .98) 100%);
+    pointer-events: none
+}
+
+.prism-code-collapsible.is-expanded:after {
+    display: none
+}
+
+.prism-code-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    visibility: hidden;
+    pointer-events: none;
+    transition: visibility 0.3s ease
+}
+
+.prism-code-viewer.is-active {
+    visibility: visible;
+    pointer-events: auto;
+    transition: visibility 0s ease
+}
+
+.prism-code-viewer__mask {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, .42);
+    opacity: 0;
+    transition: opacity 0.3s ease
+}
+
+.prism-code-viewer.is-active .prism-code-viewer__mask {
+    opacity: 1
+}
+
+.prism-code-viewer__panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    width: min(960px, calc(100vw - 3rem));
+    height: 100%;
+    background: var(--theme-front-main-color);
+    border-left: 1px solid #e5e7eb;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)
+}
+
+.prism-code-viewer.is-active .prism-code-viewer__panel {
+    transform: translateX(0)
+}
+
+.prism-code-viewer__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #e5e7eb;
+    background: var(--theme-front-main-color)
+}
+
+.prism-code-viewer__title {
+    font-size: .9rem;
+    font-weight: 600;
+    color: var(--theme-text-color)
+}
+
+.prism-code-viewer__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    border: 1px solid #dfe2e5;
+    border-radius: .45rem;
+    background: transparent;
+    color: rgba(60, 60, 67, .58);
+    cursor: pointer;
+    transition: color .2s ease, border-color .2s ease, background-color .2s ease
+}
+
+.prism-code-viewer__close:hover,
+.prism-code-viewer__close:focus-visible {
+    color: var(--theme-color);
+    border-color: rgba(62, 175, 124, .38);
+    background: rgba(62, 175, 124, .06)
+}
+
+.prism-code-viewer__close:focus-visible {
+    outline: 0
+}
+
+.prism-code-viewer__body {
+    flex: 1;
+    overflow: auto;
+    padding: 1rem 1.25rem 1.25rem
+}
+
+.prism-code-viewer__body pre[class*=language-] {
+    margin: 0;
+    min-height: 100%;
+    max-height: none !important;
+    overflow: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px
+}
+
+.prism-code-viewer__body .prism-code-collapsible:after,
+.prism-code-viewer__body .toolbar,
+.prism-code-viewer__body .prism-code-collapse-toggle {
+    display: none !important
+}
+
+body.prism-code-viewer-open {
+    overflow: hidden
+}
+
+@media (max-width: 768px) {
+    .prism-code-collapse-toggle {
+        right: .7rem;
+        bottom: .7rem;
+        height: 1.58rem;
+        padding: 0 .52rem
+    }
+
+    .prism-code-viewer__panel {
+        top: auto;
+        right: auto;
+        bottom: 0;
+        width: 100%;
+        height: min(84vh, 760px);
+        border-top: 1px solid #e5e7eb;
+        border-left: 0;
+        border-radius: 16px 16px 0 0;
+        transform: translateY(100%);
+        transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)
+    }
+
+    .prism-code-viewer.is-active .prism-code-viewer__panel {
+        transform: translateY(0)
+    }
+
+    .prism-code-viewer__header {
+        padding: .95rem 1rem
+    }
+
+    .prism-code-viewer__body {
+        padding: 1rem
+    }
 }

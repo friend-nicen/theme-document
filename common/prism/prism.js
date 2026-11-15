@@ -2176,7 +2176,7 @@ Prism.languages["visual-basic"] = {
             }
             return e
         }(o), c = document.createElement("button");
-        c.className = "copy-to-clipboard-button", c.setAttribute("type", "button");
+        c.className = "copy-to-clipboard-button prism-code-toolbar-btn", c.setAttribute("type", "button");
         var r = document.createElement("span");
         return c.appendChild(r), u("copy"), function (e, o) {
             e.addEventListener("click", (function () {
@@ -2210,4 +2210,118 @@ Prism.languages["visual-basic"] = {
             r.innerHTML = n[t], c.setAttribute("data-copy-state", t)
         }
     })) : console.warn("Copy to Clipboard plugin loaded before Toolbar plugin."))
+}();
+
+!function () {
+    if ("undefined" == typeof Prism || "undefined" == typeof document) return;
+    var t = 360, e = null, i = null, n = null, o = null, r = null;
+
+    function a(t, e) {
+        t && (t.innerHTML = e ? '<i class="iconfont icon-zhankai"></i><span>收起代码</span>' : '<i class="iconfont icon-xiangxiazhankai1"></i><span>展开代码</span>', t.setAttribute("aria-label", e ? "收起代码" : "展开代码"), t.setAttribute("title", e ? "收起代码" : "展开代码"))
+    }
+
+    function l(t) {
+        return (t || "code").replace(/^language-/i, "").replace(/^lang-/i, "").trim() || "code"
+    }
+
+    function d(t) {
+        var e = Prism.util.getLanguage(t);
+        return "none" === e ? l(t.getAttribute("data-language")) : e
+    }
+
+    function p(t) {
+        if (!t || t.querySelector(".prism-code-collapse-toggle")) return;
+        var e = document.createElement("button");
+        e.className = "prism-code-collapse-toggle", e.setAttribute("type", "button"), a(e, !1), e.addEventListener("click", (function () {
+            !function (t) {
+                var e = t.classList.toggle("is-expanded");
+                t.classList.toggle("is-collapsed", !e);
+                var i = t.querySelector(".prism-code-collapse-toggle");
+                a(i, e)
+            }(t)
+        })), t.appendChild(e)
+    }
+
+    function m(e) {
+        if (!e || e.getAttribute("data-prism-enhanced")) return;
+        e.setAttribute("data-prism-enhanced", "true");
+        var i = e.querySelector("pre[class*=language-]");
+        if (!i) return;
+        var n = Math.ceil(i.scrollHeight);
+        n > t ? (e.classList.add("prism-code-collapsible", "is-collapsed"), e.setAttribute("data-code-height", String(n)), p(e)) : e.classList.remove("prism-code-collapsible", "is-collapsed", "is-expanded")
+    }
+
+    function u() {
+        if (e) return e;
+        var t = document.createElement("div");
+        t.className = "prism-code-viewer", t.innerHTML = '<div class="prism-code-viewer__mask"></div><div class="prism-code-viewer__panel"><div class="prism-code-viewer__header"><div class="prism-code-viewer__title">代码预览</div><button class="prism-code-viewer__close" type="button" aria-label="关闭"><i class="iconfont icon-cha"></i></button></div><div class="prism-code-viewer__body"></div></div>';
+        var l = t.querySelector(".prism-code-viewer__mask"), d = t.querySelector(".prism-code-viewer__close");
+        return l.addEventListener("click", h), d.addEventListener("click", h), document.addEventListener("keydown", (function (t) {
+            "Escape" === t.key && e && e.classList.contains("is-active") && h()
+        })), document.body.appendChild(t), e = t, i = t.querySelector(".prism-code-viewer__body"), t
+    }
+
+    function g(t) {
+        return t >= 1024 ? "桌面抽屉" : "移动弹层"
+    }
+
+    function f(t) {
+        var e = Math.max(1, Math.round(t.scrollHeight)), i = t.textContent.split(/\r\n|\r|\n/).length;
+        return {height: e + "px", lines: i + " 行", mode: g(window.innerWidth || document.documentElement.clientWidth || 0)}
+    }
+
+    function y(t) {
+        if (!t) return null;
+        if ("function" == typeof t.closest) {
+            var e = t.closest(".code-toolbar");
+            if (e) return e
+        }
+        var i = t.parentNode;
+        return i && i.classList && i.classList.contains("code-toolbar") ? i : null
+    }
+
+    function v(t) {
+        var e = u(), g = t.querySelector("pre[class*=language-]"), c = g ? g.cloneNode(!0) : null;
+        if (!g || !c) return;
+        i.innerHTML = "", c.style.maxHeight = "none", c.style.overflow = "auto", c.classList.remove("line-highlight");
+        
+        i.appendChild(c);
+        
+        // 延迟添加 class，确保动画生效
+        requestAnimationFrame((function () {
+            e.classList.add("is-active");
+            document.body.classList.add("prism-code-viewer-open");
+        }));
+        
+        if ("undefined" != typeof Prism.highlightElement) {
+            var v = c.querySelector("code[class*=language-]");
+            v && Prism.highlightElement(v)
+        }
+    }
+
+    function h() {
+        if (e) {
+            e.classList.remove("is-active");
+            document.body.classList.remove("prism-code-viewer-open");
+            // 等待动画结束后再清空内容
+            setTimeout((function () {
+                if (!e.classList.contains("is-active") && i) {
+                    i.innerHTML = "";
+                }
+            }), 300);
+        }
+    }
+
+    Prism.plugins.toolbar && Prism.plugins.toolbar.registerButton("code-expand", (function (t) {
+        var e = document.createElement("button");
+        return e.className = "prism-code-action prism-code-toolbar-btn", e.setAttribute("type", "button"), e.setAttribute("aria-label", "全屏预览"), e.setAttribute("title", "全屏预览"), e.innerHTML = '<i class="iconfont icon-quanping" style="font-size: 0.8rem;"></i><span>全屏预览</span>', e.addEventListener("click", (function () {
+            var e = y(t.element);
+            e && v(e)
+        })), e
+    }));
+
+    Prism.hooks.add("complete", (function (e) {
+        var i = e.element && e.element.parentNode;
+        i && /pre/i.test(i.nodeName) && i.parentNode && i.parentNode.classList && i.parentNode.classList.contains("code-toolbar") && m(i.parentNode)
+    }))
 }();

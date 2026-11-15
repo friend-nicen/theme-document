@@ -30,8 +30,9 @@ if ( nicen_theme_config( 'document_thumbnail_position', false ) == "right" ) {
 		<?php
 		/*
 		 * 文章过滤，搜素和首页不显示指定的不显示的标签和目录
+		 * 密码保护的加密文章同样不显示
 		 * */
-		if ( ! canShow() ) {
+		if ( ! canShow() || post_password_required() ) {
 			continue;
 		}
 		?>

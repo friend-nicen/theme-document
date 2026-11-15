@@ -64,9 +64,9 @@ function nicen_theme_load_source() {
 		}
 	}
 	/*
-	 * 文章页面加载的资源
+	 * 文章和页面加载的资源
 	 * */
-	if ( is_single() ) {
+	if ( is_single() || is_page() ) {
 
 		wp_enqueue_script( 'viewerjs', $url . '/common/viewer/viewer.min.js', array(), filemtime( $root . '/common/viewer/viewer.min.js' ), false );
 		wp_enqueue_script( 'prism', $url . '/common/prism/prism.js', array(), filemtime( $root . '/common/prism/prism.js' ), false );

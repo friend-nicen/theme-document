@@ -287,8 +287,9 @@ function nicen_theme_navigator() {
 
 				/*
 				 * 排除不显示的目录文章
+				 * 密码保护的加密文章同样不生成目录
 				 * */
-				if ( ! canShow() ) {
+				if ( ! canShow() || post_password_required() ) {
 					continue;
 				}
 

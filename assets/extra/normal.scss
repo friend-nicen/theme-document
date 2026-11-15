@@ -1276,10 +1276,16 @@ html {
             }
 
             ul, ol, dl {
+
               margin: 0;
               padding: 0;
               margin-bottom: var(--theme-margin-bottom);
               margin-left: 1.25rem;
+
+              /* 嵌套列表增加顶部间距，避免与父级列表项内容贴在一起 */
+              ul, ol, dl {
+                margin-top: var(--theme-margin-bottom);
+              }
             }
 
             ul li, ol li, dl li {
