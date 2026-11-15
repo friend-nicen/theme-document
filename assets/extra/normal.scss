@@ -1456,9 +1456,9 @@ html {
                 }
               }
 
-              /* 内容区：不加背景和左右内边距，与正文保持同一版心 */
+              /* 内容区：不加背景与内边距，与正文保持同一版心 */
               .theme-tabs-body {
-                padding-top: 1rem;
+                padding: 0;
               }
 
               .theme-tabs-panel {
