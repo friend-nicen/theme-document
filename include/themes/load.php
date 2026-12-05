@@ -76,6 +76,9 @@ function nicen_theme_load_source() {
 		/* 文章页签短代码（[tabs]）的切换逻辑 */
 		wp_enqueue_script( 'theme-tabs', $url . '/common/inline/tabs.js', array(), filemtime( $root . '/common/inline/tabs.js' ), false );
 
+		/* 文章操作流程步骤条（[steps]）的展开 / 收起逻辑 */
+		wp_enqueue_script( 'theme-steps', $url . '/common/inline/steps.js', array(), filemtime( $root . '/common/inline/steps.js' ), false );
+
 	}
 
 

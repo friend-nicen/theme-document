@@ -43,7 +43,9 @@ function nicen_theme_admin_init() {
             $plugin_array['mark']     = get_template_directory_uri() . '/common/plugins/mark.js';/*指定要加载的插件*/
             $plugin_array['table']    = get_template_directory_uri() . '/common/plugins/table.js';/*指定要加载的插件*/
             $plugin_array['tabs']     = get_template_directory_uri() . '/common/plugins/tabs.js?ver=' . filemtime( get_template_directory() . '/common/plugins/tabs.js' );/*指定要加载的插件*/
+            $plugin_array['steps']    = get_template_directory_uri() . '/common/plugins/steps.js?ver=' . filemtime( get_template_directory() . '/common/plugins/steps.js' );/*指定要加载的插件*/
             $plugin_array['fontsize'] = get_template_directory_uri() . '/common/plugins/font-size.js?ver=' . filemtime( get_template_directory() . '/common/plugins/font-size.js' );/*指定要加载的插件*/
+            $plugin_array['fontbold'] = get_template_directory_uri() . '/common/plugins/bold.js?ver=' . filemtime( get_template_directory() . '/common/plugins/bold.js' );/*指定要加载的插件*/
             $plugin_array['u']        = get_template_directory_uri() . '/common/plugins/u.js';/*指定要加载的插件*/
 
 
@@ -63,9 +65,11 @@ function nicen_theme_admin_init() {
             $buttons[] = 'code';
             $buttons[] = 'lightbox';
             $buttons[] = 'mark';
+            $buttons[] = 'fontbold';
             $buttons[] = 'fontincrease';
             $buttons[] = 'fontdecrease';
             $buttons[] = 'tabs';
+            $buttons[] = 'steps';
             $buttons[] = 'table';
 
             return $buttons;
