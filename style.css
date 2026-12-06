@@ -1567,6 +1567,8 @@ html body .main-container .main-main .main-content .main-article .theme-tabs {
 html body .main-container .main-main .main-content .main-article .theme-tabs .theme-tabs-nav {
   display: flex;
   flex-wrap: wrap;
+  /* 页签栏与下方内容留出间距 */
+  margin-bottom: 1.2rem;
   border-bottom: 1px solid var(--theme-tabs-border);
 }
 html body .main-container .main-main .main-content .main-article .theme-tabs {

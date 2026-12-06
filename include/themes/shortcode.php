@@ -204,10 +204,65 @@ function nicen_theme_init_shortcode()
 
 			/*
 			 * 页签内容，内部允许继续使用其它短代码
-			 * trim 去掉编辑器自动补的换行；再清掉首尾的 <br />，避免 wpautop 在面板内留下空行
 			 * */
 			$body = do_shortcode(trim($match[2]));
-			$body = preg_replace('/^(?:\s*<br\s*\/?>\s*)+|(?:\s*<br\s*\/?>\s*)+$/i', '', $body);
+
+			/*
+			 * 清理 wpautop 在短代码边界留下的残留
+			 *
+			 * wpautop 在 do_shortcode 之前执行，会出现几种情况：
+			 * 1. [tab] 标签单独成行：内容开头残留一个 </p>，结尾残留一个未闭合的 <p>
+			 * 2. 内容与 [tab] 写在同一行：残留的 </p> 跟在第一段文字后面
+			 * 3. 内容里嵌套了输出 div 等块级元素的短代码：wpautop 会把块级元素包进 <p>
+			 * 这些残留会让页签内容上下多出空白，并在浏览器解析时拆出空 <p>，这里统一清掉
+			 * */
+
+			/* 第一个 <p 之前出现的 </p> 都是孤立的闭合标签（它的 <p> 被留在了短代码外） */
+			$firstP = stripos($body, '<p');
+
+			if ($firstP === false) {
+
+				/* 整个内容没有任何 <p 起始标签，直接去掉所有孤立闭合标签 */
+				$body = str_ireplace('</p>', '', $body);
+			} else {
+
+				$prefix = substr($body, 0, $firstP);
+
+				if (stripos($prefix, '</p>') !== false) {
+					$body = str_ireplace('</p>', '', $prefix) . substr($body, $firstP);
+				}
+			}
+
+			/*
+			 * 去掉包住块级元素的 <p>
+			 * <p><div>...</div></p> 这种嵌套不合法，浏览器会把它拆成多个空 <p>，
+			 * 去掉包裹的 <p> 后块级元素才能正常渲染
+			 * */
+			$blocks = 'div|table|ul|ol|dl|blockquote|pre|h[1-6]|figure|section|article|aside|header|footer|nav|hr|form|iframe';
+
+			$body = preg_replace('#<p[^>]*>\s*(<(?:' . $blocks . ')\b[^>]*>)#i', '$1', $body);
+			$body = preg_replace('#(</(?:' . $blocks . ')>)\s*</p>#i', '$1', $body);
+
+			/* 首尾的空段落、<br />、空白与未闭合标签统一循环清理，直到不再变化 */
+			$emptyBlock = '(?:\s|<br\s*\/?>|<p[^>]*>(?:\s|&nbsp;|&#160;|<br\s*\/?>)*<\/p>)*';
+
+			for ($i = 0; $i < 3; $i++) {
+				$before = $body;
+
+				/* 开头残留的 </p> */
+				$body = preg_replace('/^\s*<\/p>\s*/i', '', $body);
+
+				/* 结尾未闭合的 <p> */
+				$body = preg_replace('/\s*<p[^>]*>\s*$/i', '', $body);
+
+				/* 首尾的空段落、<br />、空白 */
+				$body = preg_replace('/^' . $emptyBlock . '/i', '', $body);
+				$body = preg_replace('/' . $emptyBlock . '$/i', '', $body);
+
+				if ($body === $before) {
+					break;
+				}
+			}
 
 			$panel .= '<div class="theme-tabs-panel' . $active . '" id="' . esc_attr($panel_id) . '"'
 			          . ' role="tabpanel" aria-labelledby="' . esc_attr($tab_id) . '">'
