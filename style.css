@@ -1695,7 +1695,8 @@ html body .main-container .main-main .main-content .main-article {
   */
 }
 html body .main-container .main-main .main-content .main-article .theme-steps {
-  margin: 0 0 var(--theme-margin-bottom) 0;
+  /* 步骤条整体与下方内容留出固定间距 */
+  margin: 0 0 1.2rem 0;
   /* 重置正文 ol 的缩进与符号，步骤间距统一交给 gap 控制，li 本身不加 margin */
 }
 html body .main-container .main-main .main-content .main-article .theme-steps .theme-steps-list {
