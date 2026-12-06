@@ -240,6 +240,10 @@ function nicen_theme_init_shortcode()
 	 * [step title="第一步"]第一步的说明[/step]
 	 * [step title="第二步"]第二步的说明[/step]
 	 * [/steps]
+	 *
+	 * 可选属性：
+	 * open="none|all|1,3"  默认展开设置，不写时展开第一步
+	 * single="true"        开启后同一组步骤同时只允许展开一个
 	 * */
 	function nicen_theme_shortcode_steps($atts, $content = '')
 	{
@@ -295,6 +299,18 @@ function nicen_theme_init_shortcode()
 			}
 		} else {
 			$open_indexes = [1];
+		}
+
+		/*
+		 * 解析单步展开设置 single
+		 * single="true"（兼容 1 / yes / on）时，同一组步骤同时只允许展开一个
+		 * 开启后若默认展开多个步骤（例如 open="all"），只保留第一个，保证初始状态一致
+		 * */
+		$single_arg = is_array($atts) && isset($atts['single']) ? strtolower(trim($atts['single'])) : '';
+		$single = in_array($single_arg, array('true', '1', 'yes', 'on'), true);
+
+		if ($single && count($open_indexes) > 1) {
+			$open_indexes = array($open_indexes[0]);
 		}
 
 		$items = '';
@@ -369,7 +385,10 @@ function nicen_theme_init_shortcode()
 			          . '</li>';
 		}
 
-		return '<div class="theme-steps" id="' . esc_attr($id) . '">'
+		/* 开启单步展开时，给容器加上标记，由前端脚本负责收起其它步骤 */
+		$single_attr = $single ? ' data-single="1"' : '';
+
+		return '<div class="theme-steps" id="' . esc_attr($id) . '"' . $single_attr . '>'
 		       . '<ol class="theme-steps-list">' . $items . '</ol>'
 		       . '</div>';
 	}

@@ -1538,8 +1538,11 @@ html {
             .theme-steps {
               margin: 0 0 var(--theme-margin-bottom) 0;
 
-              /* 重置正文 ol 的缩进与符号 */
+              /* 重置正文 ol 的缩进与符号，步骤间距统一交给 gap 控制，li 本身不加 margin */
               .theme-steps-list {
+                display: flex;
+                flex-direction: column;
+                gap: 1.1rem;
                 margin: 0;
                 padding: 0;
                 list-style: none;
@@ -1551,10 +1554,8 @@ html {
                 display: flex;
                 align-items: flex-start;
                 gap: 0.9rem;
-
-                & + .theme-step {
-                  margin-top: 1.1rem;
-                }
+                /* 覆盖正文 li 的间距，步骤之间只靠上层 gap 留白 */
+                margin: 0;
 
                 /* 连接线：从当前序号下方连到下一个步骤 */
                 &:not(:last-child)::before {
@@ -1670,6 +1671,11 @@ html {
                   > :last-child {
                     margin-bottom: 0;
                   }
+
+                  /* 说明里的列表不需要顶部间距，避免与上一段之间多出空白 */
+                  ul, ol, dl {
+                    margin-top: 0;
+                  }
                 }
               }
 
@@ -1688,12 +1694,12 @@ html {
 
               /* 手机：收紧间距与徽章 */
               @media (max-width: 480px) {
+                .theme-steps-list {
+                  gap: 0.95rem;
+                }
+
                 .theme-step {
                   gap: 0.65rem;
-
-                  & + .theme-step {
-                    margin-top: 0.95rem;
-                  }
 
                   /* 徽章变 1.4rem，竖线同步移动到新的中心位置 */
                   &:not(:last-child)::before {

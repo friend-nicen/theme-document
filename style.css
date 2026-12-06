@@ -1694,9 +1694,12 @@ html body .main-container .main-main .main-content .main-article {
 }
 html body .main-container .main-main .main-content .main-article .theme-steps {
   margin: 0 0 var(--theme-margin-bottom) 0;
-  /* 重置正文 ol 的缩进与符号 */
+  /* 重置正文 ol 的缩进与符号，步骤间距统一交给 gap 控制，li 本身不加 margin */
 }
 html body .main-container .main-main .main-content .main-article .theme-steps .theme-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1709,11 +1712,8 @@ html body .main-container .main-main .main-content .main-article .theme-steps .t
   display: flex;
   align-items: flex-start;
   gap: 0.9rem;
-}
-html body .main-container .main-main .main-content .main-article .theme-steps .theme-step + .theme-step {
-  margin-top: 1.1rem;
-}
-html body .main-container .main-main .main-content .main-article .theme-steps .theme-step {
+  /* 覆盖正文 li 的间距，步骤之间只靠上层 gap 留白 */
+  margin: 0;
   /* 连接线：从当前序号下方连到下一个步骤 */
 }
 html body .main-container .main-main .main-content .main-article .theme-steps .theme-step:not(:last-child)::before {
@@ -1828,6 +1828,12 @@ html body .main-container .main-main .main-content .main-article .theme-steps .t
 html body .main-container .main-main .main-content .main-article .theme-steps .theme-step-content .theme-step-content-inner > :last-child {
   margin-bottom: 0;
 }
+html body .main-container .main-main .main-content .main-article .theme-steps .theme-step-content .theme-step-content-inner {
+  /* 说明里的列表不需要顶部间距，避免与上一段之间多出空白 */
+}
+html body .main-container .main-main .main-content .main-article .theme-steps .theme-step-content .theme-step-content-inner ul, html body .main-container .main-main .main-content .main-article .theme-steps .theme-step-content .theme-step-content-inner ol, html body .main-container .main-main .main-content .main-article .theme-steps .theme-step-content .theme-step-content-inner dl {
+  margin-top: 0;
+}
 html body .main-container .main-main .main-content .main-article .theme-steps {
   /* 收起时高度归零 */
 }
@@ -1847,13 +1853,11 @@ html body .main-container .main-main .main-content .main-article .theme-steps {
   /* 手机：收紧间距与徽章 */
 }
 @media (max-width: 480px) {
+  html body .main-container .main-main .main-content .main-article .theme-steps .theme-steps-list {
+    gap: 0.95rem;
+  }
   html body .main-container .main-main .main-content .main-article .theme-steps .theme-step {
     gap: 0.65rem;
-  }
-  html body .main-container .main-main .main-content .main-article .theme-steps .theme-step + .theme-step {
-    margin-top: 0.95rem;
-  }
-  html body .main-container .main-main .main-content .main-article .theme-steps .theme-step {
     /* 徽章变 1.4rem，竖线同步移动到新的中心位置 */
   }
   html body .main-container .main-main .main-content .main-article .theme-steps .theme-step:not(:last-child)::before {
