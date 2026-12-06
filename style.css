@@ -1760,7 +1760,7 @@ html body .main-container .main-main .main-content .main-article .theme-steps .t
   width: 100%;
   /* 与序号徽章等高，让序号和标题上下居中对齐 */
   min-height: 1.6rem;
-  margin-bottom: 0.75rem;
+  margin-bottom: 1rem;
   padding: 0;
   border: none;
   background: none;
@@ -1869,6 +1869,125 @@ html body .main-container .main-main .main-content .main-article .theme-steps {
   html body .main-container .main-main .main-content .main-article .theme-steps .theme-step-title {
     min-height: 1.4rem;
     font-size: 0.95rem;
+  }
+}
+html body .main-container .main-main .main-content .main-article {
+  /*
+    相册（[album] 短代码）
+    一行展示多张图片，可左右滑动切换；点击图片打开灯箱
+  */
+}
+html body .main-container .main-main .main-content .main-article .theme-album {
+  position: relative;
+  /* 左右留出按钮的位置，按钮贴在两侧但不会压住图片 */
+  padding: 0 2.7rem;
+  margin: 0 0 1.2rem 0;
+  /* 轮播区域 */
+}
+html body .main-container .main-main .main-content .main-article .theme-album .theme-album-swiper {
+  border-radius: 0.6rem;
+  /*
+    统一可视区比例，保证一行内高度整齐
+    图片本身用 contain 完整显示，不裁剪、不变形
+  */
+}
+html body .main-container .main-main .main-content .main-article .theme-album .theme-album-swiper .swiper-slide {
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  border-radius: 0.5rem;
+}
+html body .main-container .main-main .main-content .main-article .theme-album {
+  /* 相册图片：完整显示，保持原始比例 */
+}
+html body .main-container .main-main .main-content .main-article .theme-album .theme-album-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 0.5rem;
+  cursor: zoom-in;
+}
+html body .main-container .main-main .main-content .main-article .theme-album {
+  /* 左右切换按钮：贴在图片两侧的留白区，不遮挡图片内容 */
+}
+html body .main-container .main-main .main-content .main-article .theme-album .theme-album-nav {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+}
+html body .main-container .main-main .main-content .main-article .theme-album .theme-album-nav .swiper-button-prev,
+html body .main-container .main-main .main-content .main-article .theme-album .theme-album-nav .swiper-button-next {
+  position: absolute;
+  /* 水平方向垂直居中于图片 */
+  top: 50%;
+  margin: 0;
+  transform: translateY(-50%);
+  pointer-events: auto;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 1px solid var(--theme-tabs-border);
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--theme-text-secondary);
+  transition: color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+html body .main-container .main-main .main-content .main-article .theme-album .theme-album-nav .swiper-button-prev::after,
+html body .main-container .main-main .main-content .main-article .theme-album .theme-album-nav .swiper-button-next::after {
+  font-size: 0.7rem;
+  font-weight: bold;
+}
+html body .main-container .main-main .main-content .main-article .theme-album .theme-album-nav .swiper-button-prev:hover,
+html body .main-container .main-main .main-content .main-article .theme-album .theme-album-nav .swiper-button-next:hover {
+  border-color: var(--theme-color);
+  color: var(--theme-color);
+}
+html body .main-container .main-main .main-content .main-article .theme-album .theme-album-nav .swiper-button-prev {
+  left: 0.35rem;
+}
+html body .main-container .main-main .main-content .main-article .theme-album .theme-album-nav .swiper-button-next {
+  right: 0.35rem;
+}
+html body .main-container .main-main .main-content .main-article .theme-album .theme-album-nav {
+  /* 滑到首尾时按钮不可用，弱化显示 */
+}
+html body .main-container .main-main .main-content .main-article .theme-album .theme-album-nav .swiper-button-disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+html body .main-container .main-main .main-content .main-article .theme-album {
+  /* 单图：高度随图片比例，完整显示，也不需要切换按钮 */
+}
+html body .main-container .main-main .main-content .main-article .theme-album.is-single .theme-album-swiper .swiper-slide {
+  aspect-ratio: auto;
+}
+html body .main-container .main-main .main-content .main-article .theme-album.is-single .theme-album-image {
+  height: auto;
+  max-height: 36rem;
+}
+html body .main-container .main-main .main-content .main-article .theme-album.is-single {
+  /* 单图不需要切换按钮 */
+}
+html body .main-container .main-main .main-content .main-article .theme-album.is-single .theme-album-nav {
+  display: none;
+}
+html body .main-container .main-main .main-content .main-article .theme-album {
+  /* 手机：收紧两侧留白，按钮缩小 */
+}
+@media (max-width: 480px) {
+  html body .main-container .main-main .main-content .main-article .theme-album {
+    padding: 0 2.3rem;
+  }
+  html body .main-container .main-main .main-content .main-article .theme-album .theme-album-nav .swiper-button-prev,
+  html body .main-container .main-main .main-content .main-article .theme-album .theme-album-nav .swiper-button-next {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+  html body .main-container .main-main .main-content .main-article .theme-album .theme-album-nav .swiper-button-prev::after,
+  html body .main-container .main-main .main-content .main-article .theme-album .theme-album-nav .swiper-button-next::after {
+    font-size: 0.6rem;
   }
 }
 html body .main-container .main-main .main-content .main-article {
@@ -2445,6 +2564,13 @@ html body {
   /*
     悬浮工具
   */
+  /*
+    灯箱打开时会隐藏滚动条，固定工具条相对视口会右移
+    按实际滚动条宽度补偿，保持位置不变（--scrollbar-width 由 main.js 计算）
+  */
+}
+html body.viewer-open .fixed {
+  right: calc(0.5rem + var(--scrollbar-width, 0px));
 }
 html body .fixed {
   display: flex;

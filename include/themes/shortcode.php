@@ -267,6 +267,36 @@ function nicen_theme_init_shortcode()
 		$group++;
 		$id = 'theme-steps-' . $group;
 
+		/*
+		 * 解析默认展开设置 open
+		 * open="none"  全部不展开
+		 * open="all"   全部展开
+		 * open="2"     展开第 2 步，支持逗号分隔多个，如 open="1,3"
+		 * 不写时保持原有行为：只展开第一步
+		 * */
+		$total = count($matches);
+		$open_arg = is_array($atts) && isset($atts['open']) ? strtolower(trim($atts['open'])) : '';
+
+		if ($open_arg === 'all') {
+			$open_indexes = range(1, $total);
+		} elseif ($open_arg === 'none') {
+			$open_indexes = [];
+		} elseif ($open_arg !== '') {
+
+			/* 指定序号：只接受 1 ~ 总数 之间的值，无效值忽略 */
+			$open_indexes = [];
+
+			foreach (explode(',', $open_arg) as $open_number) {
+				$open_number = (int)trim($open_number);
+
+				if ($open_number >= 1 && $open_number <= $total) {
+					$open_indexes[] = $open_number;
+				}
+			}
+		} else {
+			$open_indexes = [1];
+		}
+
 		$items = '';
 
 		foreach ($matches as $index => $match) {
@@ -313,13 +343,14 @@ function nicen_theme_init_shortcode()
 			$head_id = $id . '-head-' . $number;
 			$panel_id = $id . '-panel-' . $number;
 
-			/* 默认展开第一步，其余收起 */
-			$open_class = $index === 0 ? ' is-open' : '';
-			$expanded = $index === 0 ? 'true' : 'false';
+			/* 按 open 参数判断当前步骤是否默认展开 */
+			$is_open = in_array($number, $open_indexes, true);
+			$open_class = $is_open ? ' is-open' : '';
+			$expanded = $is_open ? 'true' : 'false';
 
 			/*
-			 * 纵向编号步骤：默认展开第一步，同时只展开一个步骤
-			 * 标题是可点击按钮，点开某一步时会自动收起其他步骤
+			 * 纵向编号步骤：默认展开状态由 open 参数控制
+			 * 标题是可点击按钮，各步骤独立展开 / 收起
 			 * 标题用 button 而不是 h3，避免混进文章右侧的目录
 			 * */
 			$items .= '<li class="theme-step' . $open_class . '">'
@@ -355,6 +386,108 @@ function nicen_theme_init_shortcode()
 	}
 
 	add_shortcode('step', 'nicen_theme_shortcode_step');
+
+	/*
+	 * 相册（[album] 短代码）
+	 * 用法：
+	 * [album]
+	 * [photo src="图片地址" alt="说明"]
+	 * [photo src="图片地址"]
+	 * [/album]
+	 * 也兼容直接按行写图片地址的写法
+	 * */
+	function nicen_theme_shortcode_album($atts, $content = '')
+	{
+
+		/* 相册序号，保证同一篇文章内多个相册 id 不冲突 */
+		static $group = 0;
+
+		if (empty($content)) {
+			return '';
+		}
+
+		$images = [];
+
+		/* 优先解析 [photo] 子标签 */
+		preg_match_all('/\[photo\b([^\]]*)\]/i', $content, $matches, PREG_SET_ORDER);
+
+		if (!empty($matches)) {
+			foreach ($matches as $match) {
+				$attr = shortcode_parse_atts($match[1]);
+				$src = isset($attr['src']) ? trim($attr['src']) : '';
+
+				if ($src === '') {
+					continue;
+				}
+
+				$images[] = [
+					'src' => $src,
+					'alt' => isset($attr['alt']) ? $attr['alt'] : '',
+				];
+			}
+		} else {
+			/* 容错：没有 [photo] 时，把内容按行当作图片地址 */
+			$lines = preg_split('/\r\n|\r|\n/', wp_strip_all_tags($content));
+
+			foreach ($lines as $line) {
+				$line = trim($line);
+
+				if ($line !== '' && filter_var($line, FILTER_VALIDATE_URL)) {
+					$images[] = ['src' => $line, 'alt' => ''];
+				}
+			}
+		}
+
+		/* 没有任何有效图片时不输出 */
+		if (empty($images)) {
+			return '';
+		}
+
+		$group++;
+		$id = 'theme-album-' . $group;
+
+		$slides = '';
+
+		foreach ($images as $index => $image) {
+			$src = esc_url($image['src']);
+			$alt = $image['alt'] !== '' ? $image['alt'] : '相册图片 ' . ($index + 1);
+
+			$slides .= '<div class="swiper-slide">'
+			           . '<img class="theme-album-image" src="' . $src . '" alt="' . esc_attr($alt) . '" loading="lazy" decoding="async">'
+			           . '</div>';
+		}
+
+		/* 只有一张图时不需要滑动和切换按钮 */
+		$single = count($images) === 1 ? ' is-single' : '';
+
+		/*
+		 * 一行展示多张、可左右滑动切换的相册
+		 * 切换按钮放在图片下方独立一排，不遮挡图片
+		 * 点击图片由 album.js 用主题已引入的 Viewer 打开灯箱
+		 * */
+		return '<div class="theme-album' . $single . '" id="' . esc_attr($id) . '">'
+		       . '<div class="swiper theme-album-swiper">'
+		       . '<div class="swiper-wrapper">' . $slides . '</div>'
+		       . '</div>'
+		       . '<div class="theme-album-nav">'
+		       . '<div class="swiper-button-prev" aria-label="上一张"></div>'
+		       . '<div class="swiper-button-next" aria-label="下一张"></div>'
+		       . '</div>'
+		       . '</div>';
+	}
+
+	add_shortcode('album', 'nicen_theme_shortcode_album');
+
+	/*
+	 * 单独的 [photo] 标签
+	 * 正常情况由 [album] 统一解析，这里只做兜底，避免短代码原样输出
+	 * */
+	function nicen_theme_shortcode_photo($atts, $content = '')
+	{
+		return '';
+	}
+
+	add_shortcode('photo', 'nicen_theme_shortcode_photo');
 
 }
 

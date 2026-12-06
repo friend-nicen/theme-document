@@ -2,6 +2,22 @@
 $(function ($) {
 
     /*
+    * 记录滚动条实际宽度
+    * 灯箱（Viewer）打开时会隐藏滚动条，fixed 定位的工具条会跟着视口边缘移动，
+    * 这里把宽度写入 CSS 变量，供样式在灯箱打开时做位置补偿
+    * */
+    (function () {
+        function updateScrollbarWidth() {
+            var width = window.innerWidth - document.documentElement.clientWidth;
+
+            document.documentElement.style.setProperty('--scrollbar-width', (width > 0 ? width : 0) + 'px');
+        }
+
+        updateScrollbarWidth();
+        window.addEventListener('resize', updateScrollbarWidth);
+    })();
+
+    /*
     * 回复评论时自动滚动到指定位置
     * */
     if (location.search.indexOf('replytocom') != -1) {
@@ -85,8 +101,30 @@ $(function ($) {
             return;
         }
 
-        /* 获取页面上的所有图片，初始化灯箱 */
+        /*
+        * 文章内容区的图片统一初始化灯箱
+        * 以文章容器为整体初始化，灯箱内可以左右切换整篇文章里的图片
+        * 相册（.theme-album）由 album.js 单独处理，这里用 filter 排除
+        * */
+        let article = document.querySelector('.main-article');
+
+        if (article && window.Viewer) {
+            new Viewer(article, {
+                navbar: false,
+                filter: function (image) {
+                    return !image.closest('.theme-album');
+                }
+            });
+        }
+
+        /* 文章范围之外单独标注的灯箱图片，保留原来的逐张初始化 */
         document.querySelectorAll('.viewerLightBox').forEach((image) => {
+
+            /* 文章内的图片已由上面的容器初始化处理，避免重复绑定 */
+            if (image.closest('.main-article')) {
+                return;
+            }
+
             new Viewer(image, {
                 navbar: false
             });
