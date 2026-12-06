@@ -1401,14 +1401,15 @@ html {
               不额外包裹卡片外框，只保留页签栏的分隔线，让切换的内容与正文连成一体
             */
             .theme-tabs {
-              margin: 0 0 var(--theme-margin-bottom) 0;
+              /* 页签区块整体与下方内容的间距 */
+              margin: 0 0 1.2rem 0;
 
               /* 页签栏：一条细底边代替卡片边框 */
               .theme-tabs-nav {
                 display: flex;
                 flex-wrap: wrap;
                 /* 页签栏与下方内容留出间距 */
-                margin-bottom: 1.2rem;
+                margin-bottom: 1rem;
                 border-bottom: 1px solid var(--theme-tabs-border);
               }
 
@@ -1538,8 +1539,7 @@ html {
               序号 + 连接线构成时间线，执行顺序一目了然
             */
             .theme-steps {
-              /* 步骤条整体与下方内容留出固定间距 */
-              margin: 0 0 1.2rem 0;
+              margin: 0 0 var(--theme-margin-bottom) 0;
 
               /* 重置正文 ol 的缩进与符号，步骤间距统一交给 gap 控制，li 本身不加 margin */
               .theme-steps-list {
